@@ -1,0 +1,90 @@
+name: Build Perspicio OS
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            mmdebstrap \
+            systemd-container \
+            debian-archive-keyring \
+            shellcheck \
+            python3-yaml \
+            gnupg
+
+      - name: Check available disk space
+        run: |
+          df -h
+          free=$(df --output=avail -BG . | tail -n 1 | tr -dc 0-9)
+          test "$free" -ge 25
+
+      - name: Validate version
+        run: |
+          version=$(cat VERSION)
+          echo "Version: $version"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            test "$GITHUB_REF_NAME" = "v$version"
+          fi
+
+      - name: Run automated tests
+        run: bash tests/static.sh
+
+      - name: Build ISO
+        run: sudo ./build.sh
+
+      - name: Verify ISO checksum
+        run: |
+          cd output
+          sha256sum -c *.iso.sha256
+
+      - name: Generate build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: |
+            output/*.iso
+            output/*.iso.sha256
+            output/*.packages.tsv
+            output/*.deb
+
+      - name: Upload verified artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: perspicio-os-amd64
+          path: |
+            output/*.iso
+            output/*.iso.sha256
+            output/*.packages.tsv
+            output/*.deb
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: build-logs
+          path: output/*.log
+          if-no-files-found: ignore
+          retention-days: 7
