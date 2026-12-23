@@ -1,0 +1,115 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Perspicio OS
+#
+# Instala o driver da NVIDIA indicado pelo Debian para a placa deste computador. Nada é instalado
+# nem ativado sem que este comando seja chamado.
+set -eu
+
+SOURCE=/etc/apt/sources.list.d/perspicio-nvidia.sources
+MODPROBE=/etc/modprobe.d/perspicio-nvidia.conf
+MIRROR=http://deb.debian.org/debian
+SECURITY=http://security.debian.org/debian-security
+
+usage() {
+    cat <<EOF
+Uso: perspicio-nvidia status
+     sudo perspicio-nvidia install
+     sudo perspicio-nvidia remove
+
+  status   mostra a placa e o driver em uso
+  install  ativa os componentes contrib e non-free do Debian e instala o driver recomendado
+  remove   desinstala o driver e volta ao nouveau, o driver livre
+EOF
+}
+die() { echo "perspicio-nvidia: $*" >&2; exit 1; }
+need_root() { [ "$(id -u)" -eq 0 ] || die "é preciso ser root (use sudo)."; }
+
+gpus() {
+    for d in /sys/bus/pci/devices/*; do
+        [ -r "$d/vendor" ] && [ "$(cat "$d/vendor")" = 0x10de ] || continue
+        case "$(cat "$d/class")" in 0x03*) echo "${d##*/}" ;; esac
+    done
+}
+driver_of() { basename "$(readlink "/sys/bus/pci/devices/$1/driver" 2>/dev/null || echo nenhum)"; }
+secure_boot() { command -v mokutil >/dev/null && mokutil --sb-state 2>/dev/null | grep -q 'SecureBoot enabled'; }
+
+status() {
+    list=$(gpus)
+    if [ -z "$list" ]; then echo "Nenhuma placa NVIDIA encontrada. Não é preciso instalar nada."; return; fi
+    for g in $list; do
+        echo "Placa:  $(lspci -s "$g" | sed 's/^[^ ]* //')"
+        echo "Driver: $(driver_of "$g")"
+    done
+    if secure_boot; then echo "Secure Boot: ligado"; fi
+}
+
+install_driver() {
+    need_root
+    [ ! -d /run/live/medium ] || die "instale o Perspicio OS antes; a sessão Live não guarda o driver."
+    [ -n "$(gpus)" ] || die "nenhuma placa NVIDIA encontrada."
+    created=no
+    if ! grep -rqsE '^(Components:|deb ).*[ /]non-free( |$)' /etc/apt/sources.list /etc/apt/sources.list.d; then
+        cat > "$SOURCE" <<EOF
+# Criado por "perspicio-nvidia install"; "perspicio-nvidia remove" o apaga
+Types: deb
+URIs: $MIRROR
+Suites: trixie trixie-updates
+Components: contrib non-free
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+
+Types: deb
+URIs: $SECURITY
+Suites: trixie-security
+Components: contrib non-free
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+EOF
+        created=yes
+    fi
+    apt-get update
+    apt-get install -y nvidia-detect
+    report=$(nvidia-detect || true)
+    echo "$report"
+    # O nome do pacote vem depois de "It is recommended to install the"
+    driver=$(echo "$report" | sed -n '/recommended/,$p' \
+        | grep -oE 'nvidia-(legacy-[0-9]+xx-|tesla-([0-9]+-)?)?driver' | head -n 1)
+    if [ -z "$driver" ] || ! apt-cache show "$driver" >/dev/null 2>&1; then
+        apt-get purge -y nvidia-detect
+        if [ "$created" = yes ]; then rm -f "$SOURCE"; apt-get update; fi
+        die "o Debian 13 não tem driver da NVIDIA para esta placa. O nouveau continua em uso."
+    fi
+    echo "Driver recomendado: $driver"
+    apt-get install "linux-headers-$(dpkg --print-architecture)" "$driver"
+    # O KWin em Wayland exige o KMS do driver
+    printf '%s\n' '# Criado por "perspicio-nvidia install"' 'options nvidia-drm modeset=1' > "$MODPROBE"
+    update-initramfs -u
+    if secure_boot; then
+        cat <<EOF
+
+Secure Boot ligado: o driver só carrega depois que a chave deste computador for autorizada.
+  1. sudo mokutil --import /var/lib/dkms/mok.pub    (crie uma senha temporária)
+  2. Reinicie e, na tela azul, escolha Enroll MOK e digite essa senha.
+EOF
+    fi
+    echo
+    echo "Pronto. Reinicie o computador para usar o driver."
+}
+
+remove_driver() {
+    need_root
+    pkgs=$(dpkg-query -W -f '${db:Status-Status} ${Package}\n' 'nvidia-*' '*-nvidia-*' 2>/dev/null \
+        | awk '$1 == "installed" && $2 !~ /^firmware-/ { print $2 }' | sort -u)
+    # shellcheck disable=SC2086
+    [ -z "$pkgs" ] || apt-get purge --autoremove $pkgs
+    rm -f /etc/modprobe.d/perspicio-nvidia.conf /etc/apt/sources.list.d/perspicio-nvidia.sources
+    update-initramfs -u
+    echo "Driver removido. Reinicie o computador para voltar ao nouveau."
+}
+
+case "${1-}" in
+    status) status ;;
+    install) install_driver ;;
+    remove) remove_driver ;;
+    -h|--help) usage ;;
+    *) usage >&2; exit 2 ;;
+esac

@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+# Impede a distribuicao de credenciais TLS genericas na ISO.
+rm -f /etc/ssl/private/ssl-cert-snakeoil.key
+rm -f /etc/ssl/certs/ssl-cert-snakeoil.pem
+
+echo "Perspicio: credenciais TLS genericas removidas."

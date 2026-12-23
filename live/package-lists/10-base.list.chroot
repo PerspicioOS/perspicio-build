@@ -1,0 +1,72 @@
+# Base do sistema: o debootstrap instala só o mínimo, o restante é escolhido aqui
+
+# Inicialização e serviços
+systemd-sysv
+systemd-timesyncd
+systemd-zram-generator
+libpam-systemd
+dbus
+dbus-user-session
+polkitd
+pkexec
+initramfs-tools
+zstd
+kmod
+udev
+
+# Idiomas, teclado e fuso horário
+locales
+tzdata
+console-setup
+keyboard-configuration
+kbd
+hunspell-pt-br
+hunspell-en-us
+
+# Ferramentas esperadas em qualquer sistema
+sudo
+apt-utils
+ca-certificates
+bash-completion
+curl
+file
+less
+nano
+man-db
+procps
+psmisc
+iproute2
+iputils-ping
+netbase
+logrotate
+lsb-release
+pciutils
+pci.ids
+usbutils
+xz-utils
+bzip2
+
+# Atualizações: segurança do Debian pelo APT, com o PConfig e a PStore por cima
+packagekit
+appstream
+apt-config-icons
+apt-config-icons-large
+
+# Discos e sistemas de arquivos (interno, pendrive, cartão e discos do Windows)
+btrfs-progs
+e2fsprogs
+dosfstools
+exfatprogs
+ntfs-3g
+udisks2
+parted
+cryptsetup
+cryptsetup-initramfs
+
+# Inicialização. O grub-pc ou o grub-efi entra na instalação, conforme o computador
+grub-common
+grub2-common
+os-prober
+plymouth
+plymouth-label
+plymouth-themes

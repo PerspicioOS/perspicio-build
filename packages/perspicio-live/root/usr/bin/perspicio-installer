@@ -1,0 +1,6 @@
+#!/bin/sh
+# Abre o Calamares na sessão Live. O usuário Live usa o sudo sem senha (live-config).
+[ -d /run/live/medium ] || { echo "O instalador só funciona na sessão Live." >&2; exit 1; }
+if pgrep -x calamares >/dev/null; then exit 0; fi
+exec sudo --preserve-env=WAYLAND_DISPLAY,DISPLAY,XAUTHORITY,XDG_RUNTIME_DIR,XDG_CURRENT_DESKTOP,XDG_SESSION_TYPE,XDG_CONFIG_DIRS,XDG_DATA_DIRS,KDE_FULL_SESSION,KDE_SESSION_VERSION,LANG,LANGUAGE,LC_ALL \
+    HOME=/root QT_QPA_PLATFORM="wayland;xcb" calamares "$@"

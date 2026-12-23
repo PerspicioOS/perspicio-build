@@ -1,0 +1,56 @@
+# Plasma mínimo em Wayland (sem kwin-x11 e sem coleções do KDE)
+perspicio-core
+perspicio-defaults
+perspicio-desktop
+perspicio-release
+perspicio-branding
+perspicio-archive-keyring
+qml6-module-perspicio-ui
+
+sddm
+xserver-xorg-core
+xserver-xorg-input-libinput
+plasma-desktop
+plasma-workspace
+kwin-wayland
+qt6-wayland
+xwayland
+
+# Recomendados que fazem falta no uso diário
+accountsservice
+bluedevil
+breeze-gtk-theme
+breeze-icon-theme
+kde-config-gtk-style
+kde-config-screenlocker
+kde-config-sddm
+kio-extras
+kio-fuse
+kscreen
+libkscreen-bin
+libkf6kcmutils-bin
+plasma-nm
+plasma-pa
+plasma-thunderbolt
+polkit-kde-agent-1
+powerdevil
+print-manager
+systemsettings
+xdg-desktop-portal-kde
+xdg-user-dirs
+xdg-utils
+desktop-file-utils
+gtk-update-icon-cache
+
+# Imagens e vídeos nos aplicativos Qt
+kimageformat6-plugins
+qt6-image-formats-plugins
+qt6-svg-plugins
+
+# Fontes: latim, emoji, chinês, japonês, coreano e equivalentes às do Office
+fonts-hack
+fonts-liberation
+fonts-noto-core
+fonts-noto-mono
+fonts-noto-color-emoji
+fonts-noto-cjk

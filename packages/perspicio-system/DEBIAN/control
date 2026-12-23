@@ -1,0 +1,15 @@
+Package: perspicio-system
+Version: @VERSION@
+Architecture: all
+Maintainer: Perspicio OS <contato@perspicio.invalid>
+Installed-Size: @SIZE@
+Depends: perspicio-core
+Section: admin
+Priority: optional
+Homepage: https://github.com/PerspicioOS
+Description: integração do Perspicio OS instalado
+ Ajustes que só fazem sentido em um sistema completo: menu de inicialização,
+ teclado no Wayland, privacidade do Firefox, memória comprimida, senhas de
+ Wi-Fi no NetworkManager e os comandos perspicio-wifi e perspicio-nvidia.
+ .
+ Sem serviços residentes. Tudo pode ser trocado em /etc.

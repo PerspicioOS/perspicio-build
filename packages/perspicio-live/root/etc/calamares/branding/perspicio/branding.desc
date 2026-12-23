@@ -1,0 +1,44 @@
+# As imagens são as oficiais do Perspicio Branding, por ligações simbólicas criadas em scripts/prepare.sh
+---
+componentName: perspicio
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+# "normal" faria a janela crescer no resumo e esconder os botões em telas de 768 linhas
+windowExpanding: noexpand
+windowSize: 900px,600px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+  productName: "Perspicio OS"
+  shortProductName: "Perspicio OS"
+  version: "@VERSION@ Alpha"
+  shortVersion: "@VERSION@"
+  versionedName: "Perspicio OS @VERSION@ Alpha"
+  shortVersionedName: "Perspicio OS @VERSION@"
+  bootloaderEntryName: "Perspicio OS"
+  productUrl: "https://github.com/PerspicioOS"
+  supportUrl: "https://github.com/PerspicioOS"
+  knownIssuesUrl: "https://github.com/PerspicioOS"
+  releaseNotesUrl: "https://github.com/PerspicioOS"
+
+images:
+  productIcon: "symbol.svg"
+  productLogo: "symbol.svg"
+  productWelcome: "logo.svg"
+
+style:
+  SidebarBackground: "#06132E"
+  SidebarText: "#F5F9FF"
+  SidebarBackgroundCurrent: "#0055D9"
+  SidebarTextCurrent: "#FFFFFF"
+
+slideshow: "show.qml"
+slideshowAPI: 2
+
+# O registro da instalação nunca é enviado a sites externos
+uploadServer:
+  type: "none"
+  url: ""
+  sizeLimit: 0

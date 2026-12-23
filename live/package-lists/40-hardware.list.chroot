@@ -1,0 +1,70 @@
+# Vídeo: Mesa, Vulkan e decodificação por hardware (Intel e AMD)
+libgl1-mesa-dri
+libegl-mesa0
+libglx-mesa0
+mesa-vulkan-drivers
+mesa-va-drivers
+intel-media-va-driver
+i965-va-driver
+
+# Som
+pipewire
+pipewire-audio
+pipewire-alsa
+pipewire-pulse
+wireplumber
+libspa-0.2-bluetooth
+alsa-ucm-conf
+alsa-topology-conf
+alsa-utils
+rtkit
+
+# Rede: Wi-Fi, cabo, celular e compartilhamento de conexão
+network-manager
+wpasupplicant
+wireless-regdb
+dnsmasq-base
+modemmanager
+mobile-broadband-provider-info
+usb-modeswitch
+rfkill
+
+# Bluetooth e Thunderbolt
+bluez
+bluez-obexd
+bolt
+
+# Impressão, inclusive impressoras de rede sem driver
+cups
+cups-client
+cups-filters
+cups-pk-helper
+ipp-usb
+avahi-daemon
+libnss-mdns
+foomatic-db-compressed-ppds
+openprinting-ppds
+printer-driver-brlaser
+printer-driver-escpr
+printer-driver-gutenprint
+printer-driver-hpcups
+printer-driver-splix
+
+# Scanners USB e de rede
+sane-utils
+sane-airscan
+
+# Energia
+power-profiles-daemon
+upower
+
+# Acessibilidade: leitor de telas e voz (só ativos quando a pessoa liga)
+at-spi2-core
+orca
+speech-dispatcher
+speech-dispatcher-espeak-ng
+espeak-ng
+qt6-virtualkeyboard-plugin
+
+# Jogos. Bibliotecas de 32 bits, Steam, Wine e Proton ficam para quando a pessoa pedir
+gamemode

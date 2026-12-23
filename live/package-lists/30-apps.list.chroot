@@ -1,0 +1,39 @@
+# Aplicativos nativos, do repositório oficial do Perspicio OS
+fine
+vox
+pimage
+ptext
+pmedia
+ppdf
+pshot
+pzip
+pcalc
+pulse
+pstore
+pconfig
+
+# Compactação usada pelo Fine e pelo PZip
+7zip
+zip
+unzip
+
+# Navegador, com os idiomas mais usados
+firefox-esr
+firefox-esr-l10n-pt-br
+firefox-esr-l10n-pt-pt
+firefox-esr-l10n-es-es
+firefox-esr-l10n-es-ar
+firefox-esr-l10n-es-mx
+firefox-esr-l10n-en-gb
+firefox-esr-l10n-fr
+firefox-esr-l10n-de
+firefox-esr-l10n-it
+
+# Flatpak (o Flathub é configurado por um hook) e AppImage
+flatpak
+gpg
+gpg-agent
+gpgconf
+bubblewrap
+fuse3
+libfuse2t64

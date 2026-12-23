@@ -1,0 +1,8 @@
+#!/bin/sh
+# Instala os dois pacotes locais deste projeto (packages/), já montados pelo build.sh
+set -e
+export LC_ALL=C.UTF-8
+
+DIR=/usr/src/perspicio-build
+apt-get install -y --no-install-recommends "$DIR"/perspicio-system_*.deb "$DIR"/perspicio-live_*.deb
+rm -f "$DIR"/perspicio-*.deb

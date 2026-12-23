@@ -1,0 +1,14 @@
+# Só na sessão Live. Tudo desta lista sai do sistema instalado, salvo se outro pacote precisar
+# (veja remove.list e helpers.list em packages/perspicio-live/root/usr/share/perspicio-live)
+live-boot
+live-boot-initramfs-tools
+live-config
+live-config-systemd
+live-tools
+user-setup
+calamares
+rsync
+squashfs-tools
+dmidecode
+cracklib-runtime
+x11-xkb-utils

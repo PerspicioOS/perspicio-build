@@ -1,0 +1,20 @@
+#!/bin/sh
+# Guarda na ISO os dois tipos de GRUB, para instalar sem internet. O grub-pc e o grub-efi não
+# podem conviver, então o instalador escolhe um deles. O APT confere as assinaturas aqui.
+set -e
+export LC_ALL=C.UTF-8
+
+POOL=/var/lib/perspicio-live/pool
+fetch() {
+    dir="$POOL/$1"; shift
+    mkdir -p "$dir"
+    apt-get -s --no-install-recommends install "$@" > /tmp/grub-pool
+    awk '$1 == "Inst" { v = $3; sub(/^\(/, "", v); print $2 "=" v }' /tmp/grub-pool > /tmp/grub-pool.list
+    test -s /tmp/grub-pool.list
+    # shellcheck disable=SC2046
+    (cd "$dir" && apt-get -o APT::Sandbox::User=root download $(cat /tmp/grub-pool.list))
+    rm -f /tmp/grub-pool /tmp/grub-pool.list
+}
+fetch bios grub-pc
+fetch efi grub-efi-amd64 grub-efi-amd64-signed shim-signed efibootmgr mokutil
+ls -lR "$POOL"

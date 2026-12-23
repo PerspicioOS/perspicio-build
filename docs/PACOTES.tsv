@@ -1,0 +1,227 @@
+pacote	grupo	origem	versao	fica_no_sistema_instalado
+linux-image-amd64	base	Debian	a da construção	sim
+systemd-sysv	base	Debian	a da construção	sim
+systemd-timesyncd	base	Debian	a da construção	sim
+systemd-zram-generator	base	Debian	a da construção	sim
+libpam-systemd	base	Debian	a da construção	sim
+dbus	base	Debian	a da construção	sim
+dbus-user-session	base	Debian	a da construção	sim
+polkitd	base	Debian	a da construção	sim
+pkexec	base	Debian	a da construção	sim
+initramfs-tools	base	Debian	a da construção	sim
+zstd	base	Debian	a da construção	sim
+kmod	base	Debian	a da construção	sim
+udev	base	Debian	a da construção	sim
+locales	base	Debian	a da construção	sim
+tzdata	base	Debian	a da construção	sim
+console-setup	base	Debian	a da construção	sim
+keyboard-configuration	base	Debian	a da construção	sim
+kbd	base	Debian	a da construção	sim
+hunspell-pt-br	base	Debian	a da construção	sim
+hunspell-en-us	base	Debian	a da construção	sim
+sudo	base	Debian	a da construção	sim
+apt-utils	base	Debian	a da construção	sim
+ca-certificates	base	Debian	a da construção	sim
+bash-completion	base	Debian	a da construção	sim
+curl	base	Debian	a da construção	sim
+file	base	Debian	a da construção	sim
+less	base	Debian	a da construção	sim
+nano	base	Debian	a da construção	sim
+man-db	base	Debian	a da construção	sim
+procps	base	Debian	a da construção	sim
+psmisc	base	Debian	a da construção	sim
+iproute2	base	Debian	a da construção	sim
+iputils-ping	base	Debian	a da construção	sim
+netbase	base	Debian	a da construção	sim
+logrotate	base	Debian	a da construção	sim
+lsb-release	base	Debian	a da construção	sim
+pciutils	base	Debian	a da construção	sim
+pci.ids	base	Debian	a da construção	sim
+usbutils	base	Debian	a da construção	sim
+xz-utils	base	Debian	a da construção	sim
+bzip2	base	Debian	a da construção	sim
+packagekit	base	Debian	a da construção	sim
+appstream	base	Debian	a da construção	sim
+apt-config-icons	base	Debian	a da construção	sim
+apt-config-icons-large	base	Debian	a da construção	sim
+btrfs-progs	base	Debian	a da construção	sim
+e2fsprogs	base	Debian	a da construção	sim
+dosfstools	base	Debian	a da construção	sim
+exfatprogs	base	Debian	a da construção	sim
+ntfs-3g	base	Debian	a da construção	sim
+udisks2	base	Debian	a da construção	sim
+parted	base	Debian	a da construção	sim
+cryptsetup	base	Debian	a da construção	sim
+cryptsetup-initramfs	base	Debian	a da construção	sim
+grub-common	base	Debian	a da construção	sim
+grub2-common	base	Debian	a da construção	sim
+os-prober	base	Debian	a da construção	sim
+plymouth	base	Debian	a da construção	sim
+plymouth-label	base	Debian	a da construção	sim
+plymouth-themes	base	Debian	a da construção	sim
+perspicio-core	desktop	Perspicio OS	0.1.0	sim
+perspicio-defaults	desktop	Perspicio OS	0.1.0	sim
+perspicio-desktop	desktop	Perspicio OS	0.1.0	sim
+perspicio-release	desktop	Perspicio OS	0.1.0	sim
+perspicio-branding	desktop	Perspicio OS	0.1.0	sim
+perspicio-archive-keyring	desktop	Perspicio OS	0.1.0	sim
+qml6-module-perspicio-ui	desktop	Perspicio OS	0.1.1	sim
+sddm	desktop	Debian	a da construção	sim
+xserver-xorg-core	desktop	Debian	a da construção	sim
+xserver-xorg-input-libinput	desktop	Debian	a da construção	sim
+plasma-desktop	desktop	Debian	a da construção	sim
+plasma-workspace	desktop	Debian	a da construção	sim
+kwin-wayland	desktop	Debian	a da construção	sim
+qt6-wayland	desktop	Debian	a da construção	sim
+xwayland	desktop	Debian	a da construção	sim
+accountsservice	desktop	Debian	a da construção	sim
+bluedevil	desktop	Debian	a da construção	sim
+breeze-gtk-theme	desktop	Debian	a da construção	sim
+breeze-icon-theme	desktop	Debian	a da construção	sim
+kde-config-gtk-style	desktop	Debian	a da construção	sim
+kde-config-screenlocker	desktop	Debian	a da construção	sim
+kde-config-sddm	desktop	Debian	a da construção	sim
+kio-extras	desktop	Debian	a da construção	sim
+kio-fuse	desktop	Debian	a da construção	sim
+kscreen	desktop	Debian	a da construção	sim
+libkscreen-bin	desktop	Debian	a da construção	sim
+libkf6kcmutils-bin	desktop	Debian	a da construção	sim
+plasma-nm	desktop	Debian	a da construção	sim
+plasma-pa	desktop	Debian	a da construção	sim
+plasma-thunderbolt	desktop	Debian	a da construção	sim
+polkit-kde-agent-1	desktop	Debian	a da construção	sim
+powerdevil	desktop	Debian	a da construção	sim
+print-manager	desktop	Debian	a da construção	sim
+systemsettings	desktop	Debian	a da construção	sim
+xdg-desktop-portal-kde	desktop	Debian	a da construção	sim
+xdg-user-dirs	desktop	Debian	a da construção	sim
+xdg-utils	desktop	Debian	a da construção	sim
+desktop-file-utils	desktop	Debian	a da construção	sim
+gtk-update-icon-cache	desktop	Debian	a da construção	sim
+kimageformat6-plugins	desktop	Debian	a da construção	sim
+qt6-image-formats-plugins	desktop	Debian	a da construção	sim
+qt6-svg-plugins	desktop	Debian	a da construção	sim
+fonts-hack	desktop	Debian	a da construção	sim
+fonts-liberation	desktop	Debian	a da construção	sim
+fonts-noto-core	desktop	Debian	a da construção	sim
+fonts-noto-mono	desktop	Debian	a da construção	sim
+fonts-noto-color-emoji	desktop	Debian	a da construção	sim
+fonts-noto-cjk	desktop	Debian	a da construção	sim
+fine	aplicativos	Perspicio OS	0.1.5	sim
+vox	aplicativos	Perspicio OS	0.1.1	sim
+pimage	aplicativos	Perspicio OS	0.1.2	sim
+ptext	aplicativos	Perspicio OS	0.1.1	sim
+pmedia	aplicativos	Perspicio OS	0.1.1	sim
+ppdf	aplicativos	Perspicio OS	0.1.0	sim
+pshot	aplicativos	Perspicio OS	0.1.0	sim
+pzip	aplicativos	Perspicio OS	0.1.0	sim
+pcalc	aplicativos	Perspicio OS	0.1.0	sim
+pulse	aplicativos	Perspicio OS	0.1.0	sim
+pstore	aplicativos	Perspicio OS	0.1.2	sim
+pconfig	aplicativos	Perspicio OS	0.1.1	sim
+7zip	aplicativos	Debian	a da construção	sim
+zip	aplicativos	Debian	a da construção	sim
+unzip	aplicativos	Debian	a da construção	sim
+firefox-esr	aplicativos	Debian	a da construção	sim
+firefox-esr-l10n-pt-br	aplicativos	Debian	a da construção	sim
+firefox-esr-l10n-pt-pt	aplicativos	Debian	a da construção	sim
+firefox-esr-l10n-es-es	aplicativos	Debian	a da construção	sim
+firefox-esr-l10n-es-ar	aplicativos	Debian	a da construção	sim
+firefox-esr-l10n-es-mx	aplicativos	Debian	a da construção	sim
+firefox-esr-l10n-en-gb	aplicativos	Debian	a da construção	sim
+firefox-esr-l10n-fr	aplicativos	Debian	a da construção	sim
+firefox-esr-l10n-de	aplicativos	Debian	a da construção	sim
+firefox-esr-l10n-it	aplicativos	Debian	a da construção	sim
+flatpak	aplicativos	Debian	a da construção	sim
+gpg	aplicativos	Debian	a da construção	sim
+gpg-agent	aplicativos	Debian	a da construção	sim
+gpgconf	aplicativos	Debian	a da construção	sim
+bubblewrap	aplicativos	Debian	a da construção	sim
+fuse3	aplicativos	Debian	a da construção	sim
+libfuse2t64	aplicativos	Debian	a da construção	sim
+libgl1-mesa-dri	hardware	Debian	a da construção	sim
+libegl-mesa0	hardware	Debian	a da construção	sim
+libglx-mesa0	hardware	Debian	a da construção	sim
+mesa-vulkan-drivers	hardware	Debian	a da construção	sim
+mesa-va-drivers	hardware	Debian	a da construção	sim
+intel-media-va-driver	hardware	Debian	a da construção	sim
+i965-va-driver	hardware	Debian	a da construção	sim
+pipewire	hardware	Debian	a da construção	sim
+pipewire-audio	hardware	Debian	a da construção	sim
+pipewire-alsa	hardware	Debian	a da construção	sim
+pipewire-pulse	hardware	Debian	a da construção	sim
+wireplumber	hardware	Debian	a da construção	sim
+libspa-0.2-bluetooth	hardware	Debian	a da construção	sim
+alsa-ucm-conf	hardware	Debian	a da construção	sim
+alsa-topology-conf	hardware	Debian	a da construção	sim
+alsa-utils	hardware	Debian	a da construção	sim
+rtkit	hardware	Debian	a da construção	sim
+network-manager	hardware	Debian	a da construção	sim
+wpasupplicant	hardware	Debian	a da construção	sim
+wireless-regdb	hardware	Debian	a da construção	sim
+dnsmasq-base	hardware	Debian	a da construção	sim
+modemmanager	hardware	Debian	a da construção	sim
+mobile-broadband-provider-info	hardware	Debian	a da construção	sim
+usb-modeswitch	hardware	Debian	a da construção	sim
+rfkill	hardware	Debian	a da construção	sim
+bluez	hardware	Debian	a da construção	sim
+bluez-obexd	hardware	Debian	a da construção	sim
+bolt	hardware	Debian	a da construção	sim
+cups	hardware	Debian	a da construção	sim
+cups-client	hardware	Debian	a da construção	sim
+cups-filters	hardware	Debian	a da construção	sim
+cups-pk-helper	hardware	Debian	a da construção	sim
+ipp-usb	hardware	Debian	a da construção	sim
+avahi-daemon	hardware	Debian	a da construção	sim
+libnss-mdns	hardware	Debian	a da construção	sim
+foomatic-db-compressed-ppds	hardware	Debian	a da construção	sim
+openprinting-ppds	hardware	Debian	a da construção	sim
+printer-driver-brlaser	hardware	Debian	a da construção	sim
+printer-driver-escpr	hardware	Debian	a da construção	sim
+printer-driver-gutenprint	hardware	Debian	a da construção	sim
+printer-driver-hpcups	hardware	Debian	a da construção	sim
+printer-driver-splix	hardware	Debian	a da construção	sim
+sane-utils	hardware	Debian	a da construção	sim
+sane-airscan	hardware	Debian	a da construção	sim
+power-profiles-daemon	hardware	Debian	a da construção	sim
+upower	hardware	Debian	a da construção	sim
+at-spi2-core	hardware	Debian	a da construção	sim
+orca	hardware	Debian	a da construção	sim
+speech-dispatcher	hardware	Debian	a da construção	sim
+speech-dispatcher-espeak-ng	hardware	Debian	a da construção	sim
+espeak-ng	hardware	Debian	a da construção	sim
+qt6-virtualkeyboard-plugin	hardware	Debian	a da construção	sim
+gamemode	hardware	Debian	a da construção	sim
+firmware-linux-free	firmware	Debian	a da construção	sim
+firmware-misc-nonfree	firmware	Debian	a da construção	sim
+firmware-amd-graphics	firmware	Debian	a da construção	sim
+firmware-intel-graphics	firmware	Debian	a da construção	sim
+firmware-intel-misc	firmware	Debian	a da construção	sim
+firmware-intel-sound	firmware	Debian	a da construção	sim
+firmware-nvidia-graphics	firmware	Debian	a da construção	sim
+firmware-sof-signed	firmware	Debian	a da construção	sim
+firmware-cirrus	firmware	Debian	a da construção	sim
+firmware-iwlwifi	firmware	Debian	a da construção	sim
+firmware-realtek	firmware	Debian	a da construção	sim
+firmware-atheros	firmware	Debian	a da construção	sim
+firmware-ath9k-htc	firmware	Debian	a da construção	sim
+firmware-brcm80211	firmware	Debian	a da construção	sim
+firmware-mediatek	firmware	Debian	a da construção	sim
+firmware-libertas	firmware	Debian	a da construção	sim
+bluez-firmware	firmware	Debian	a da construção	sim
+intel-microcode	firmware	Debian	a da construção	sim
+amd64-microcode	firmware	Debian	a da construção	sim
+live-boot	sessão Live	Debian	a da construção	não
+live-boot-initramfs-tools	sessão Live	Debian	a da construção	não
+live-config	sessão Live	Debian	a da construção	não
+live-config-systemd	sessão Live	Debian	a da construção	não
+live-tools	sessão Live	Debian	a da construção	não
+user-setup	sessão Live	Debian	a da construção	não
+calamares	sessão Live	Debian	a da construção	não
+rsync	sessão Live	Debian	a da construção	não
+squashfs-tools	sessão Live	Debian	a da construção	sim
+dmidecode	sessão Live	Debian	a da construção	sim
+cracklib-runtime	sessão Live	Debian	a da construção	sim
+x11-xkb-utils	sessão Live	Debian	a da construção	sim
+perspicio-system	base	este projeto	0.1.1	sim
+perspicio-live	sessão Live	este projeto	0.1.1	não

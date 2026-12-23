@@ -1,0 +1,86 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Perspicio OS
+#
+# Confere e corrige onde as redes Wi-Fi guardam a senha. Nunca mostra senhas.
+set -eu
+export LC_ALL=C.UTF-8
+
+DIR=${PERSPICIO_NM_DIR:-/etc/NetworkManager/system-connections}
+usage() {
+    cat <<'T'
+Uso: sudo perspicio-wifi status|repair
+
+  status   mostra onde cada rede Wi-Fi guarda a senha
+  repair   passa para o NetworkManager as redes que dependiam da carteira do KDE;
+           a senha delas é pedida uma última vez na próxima conexão
+T
+}
+
+# Só as seções de senha do Wi-Fi e só o valor 1 (senha na carteira). O valor 2, "perguntar
+# sempre", é uma escolha da pessoa e não muda.
+scan() {
+    awk -v mode="$1" '
+        /^\[/ { s = $0; sub(/[ \t\r]+$/, "", s) }
+        (s == "[wifi-security]" || s == "[802-11-wireless-security]" || s == "[802-1x]") && /^[a-z0-9-]+-flags[ \t]*=[ \t]*1[ \t\r]*$/ {
+            found = 1; sub(/=.*/, "=0") }
+        (s == "[wifi-security]" || s == "[802-11-wireless-security]" || s == "[802-1x]") && /^(psk|password|wep-key[0-3]|leap-password|private-key-password)=./ { secret = 1 }
+        /^\[(wifi-security|802-11-wireless-security|802-1x)\]/ { secure = 1 }
+        /^(psk|password|wep-key|leap-password)-flags=2/ { ask = 1 }
+        mode == "convert" { print }
+        END { if (mode == "state") print !secure ? "open" : found ? "wallet" : ask ? "ask" : secret ? "nm" : "missing" }
+    ' "$2"
+}
+is_wifi() { grep -qE '^type=(wifi|802-11-wireless)[[:space:]]*$' "$1"; }
+name() { sed -n 's/^id=//p' "$1" | head -n 1; }
+
+status() {
+    any=
+    for f in "$DIR"/*; do
+        [ -f "$f" ] && is_wifi "$f" || continue
+        any=1
+        case "$(scan state "$f")" in
+            open) text="rede sem senha" ;;
+            wallet) text="depende da carteira do KDE: use sudo perspicio-wifi repair" ;;
+            ask) text="pergunta a senha sempre, por escolha" ;;
+            nm) text="senha no NetworkManager" ;;
+            *) text="senha ainda não guardada: será pedida na próxima conexão" ;;
+        esac
+        mode=$(stat -c '%a %U' "$f")
+        [ "$mode" = "600 root" ] || text="$text; ATENÇÃO: permissões $mode, o esperado é 600 root"
+        printf '%s: %s\n' "$(name "$f")" "$text"
+    done
+    [ -n "$any" ] || echo "Nenhuma rede Wi-Fi guardada."
+    home=$(getent passwd "${SUDO_USER:-root}" | cut -d: -f6)
+    if grep -qsiE '^Enabled=(true|1|on|yes)' "$home/.config/kwalletrc"; then
+        echo "A carteira do KDE foi ativada na conta ${SUDO_USER:-root} ($home/.config/kwalletrc)."
+    fi
+}
+
+repair() {
+    changed=0 tmp=
+    trap '[ -z "$tmp" ] || rm -f -- "$tmp"' EXIT
+    for f in "$DIR"/*; do
+        [ -f "$f" ] && [ ! -L "$f" ] && is_wifi "$f" || continue
+        [ "$(scan state "$f")" = wallet ] || continue
+        # O mktemp cria o arquivo já com acesso só do dono; o NetworkManager ignora nomes com ponto
+        tmp=$(mktemp "$DIR/.perspicio.XXXXXX")
+        scan convert "$f" > "$tmp"
+        mv -f -- "$tmp" "$f"
+        tmp=
+        changed=$((changed + 1))
+        echo "$(name "$f"): a senha passará a ficar no NetworkManager."
+    done
+    if [ "$changed" -eq 0 ]; then echo "Nenhuma rede Wi-Fi dependia da carteira."; return; fi
+    if [ -z "${PERSPICIO_NM_DIR:-}" ] && command -v nmcli >/dev/null && nmcli -t general status >/dev/null 2>&1; then
+        nmcli connection reload
+    fi
+}
+
+case "${1-}" in
+    status|repair) ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+esac
+[ -n "${PERSPICIO_NM_DIR:-}" ] || [ "$(id -u)" -eq 0 ] || { echo "Use sudo: os arquivos das redes só podem ser lidos pelo administrador." >&2; exit 1; }
+"$1"

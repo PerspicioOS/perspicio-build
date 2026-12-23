@@ -1,0 +1,4 @@
+/etc/default/grub.d/50-perspicio.cfg
+/etc/firefox-esr/perspicio.js
+/etc/xdg/plasma-workspace/env/perspicio-keyboard.sh
+/etc/xdg/kwalletrc

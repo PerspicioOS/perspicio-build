@@ -1,0 +1,7 @@
+#!/bin/sh
+# Ativa o Perspicio Branding: tema escuro para novos usuários, SDDM, tela de abertura e Plymouth
+set -e
+export LC_ALL=C.UTF-8
+
+perspicio-branding system enable dark
+perspicio-branding status

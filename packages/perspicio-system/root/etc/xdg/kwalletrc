@@ -1,0 +1,5 @@
+# Perspicio OS: carteira do KDE desligada por padrão. As senhas de Wi-Fi ficam no NetworkManager,
+# em arquivos que só o administrador lê. Quem quiser a carteira pode ativá-la na própria conta.
+[Wallet]
+Enabled=false
+First Use=false

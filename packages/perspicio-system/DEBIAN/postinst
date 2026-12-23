@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+# Até a 0.1.0, as senhas de Wi-Fi iam para a carteira do KDE, que agora vem desligada
+if [ "$1" = configure ] && [ -n "$2" ] && dpkg --compare-versions "$2" lt 0.1.1; then
+    perspicio-wifi repair || echo "perspicio-system: rode depois: sudo perspicio-wifi repair" >&2
+fi

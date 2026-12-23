@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Install Perspicio OS
+Name[pt]=Instalar o Perspicio OS
+Name[pt_BR]=Instalar o Perspicio OS
+Name[es]=Instalar Perspicio OS
+Comment=Install the system on this computer
+Comment[pt]=Instalar o sistema neste computador
+Comment[pt_BR]=Instalar o sistema neste computador
+Comment[es]=Instalar el sistema en este equipo
+Exec=perspicio-installer
+Icon=perspicio-os
+Terminal=false
+StartupNotify=true
+StartupWMClass=io.calamares.calamares
+Categories=System;

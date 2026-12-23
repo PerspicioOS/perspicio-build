@@ -1,0 +1,113 @@
+#!/bin/sh
+# Menu de inicialização da ISO, igual em BIOS (ISOLINUX) e UEFI (GRUB). Roda na pasta binary/,
+# depois que o live-build montou os carregadores e antes de calcular as somas de verificação.
+set -e
+. ../perspicio-boot.env     # LIVE_LOCALE, LIVE_KEYBOARD, LIVE_TIMEZONE, PERSPICIO_VERSION
+
+# O live-build grava o núcleo e o initrd com e sem a versão no nome. Fica um de cada: a cópia
+# aumentaria a ISO em mais de 100 MB
+pick() {
+    first=
+    for f in "live/$1"*; do
+        [ -f "$f" ] || continue
+        if [ -z "$first" ]; then first=${f#live/}; chmod 644 "$f"
+        elif cmp -s "live/$first" "$f"; then rm -f "$f"
+        else echo "há mais de um $1 diferente na ISO" >&2; return 1; fi
+    done
+    [ -n "$first" ] || { echo "falta $1 na ISO" >&2; return 1; }
+    echo "$first"
+}
+kernel=$(pick vmlinuz)
+initrd=$(pick initrd.img)
+
+base="boot=live components"
+quiet="quiet splash"
+pt="locales=$LIVE_LOCALE keyboard-layouts=$LIVE_KEYBOARD timezone=$LIVE_TIMEZONE"
+en="locales=en_US.UTF-8 keyboard-layouts=us timezone=Etc/UTC"
+safe="nomodeset"
+
+# Fundo: o wallpaper oficial, só recortado e reduzido ao tamanho de cada menu
+wall=$(find ../chroot -path '*/usr/share/wallpapers/Perspicio-Dark/contents/images/1920x1080.png' | head -n 1)
+[ -n "$wall" ]
+
+# ---------- UEFI (e BIOS por GRUB, se um dia for usado) ----------
+convert "$wall" -resize 1280x720 -strip -define png:color-type=2 -depth 8 boot/grub/perspicio.png
+rm -f boot/grub/install*.cfg boot/grub/memtest.cfg boot/grub/splash.png boot/grub/theme.cfg
+rm -rf boot/grub/live-theme
+cat > boot/grub/grub.cfg <<EOF
+set default=0
+set timeout=10
+if loadfont \$prefix/unicode.pf2 ; then
+    set gfxmode=auto
+    insmod all_video
+    insmod gfxterm
+    insmod png
+    terminal_output gfxterm
+    background_image /boot/grub/perspicio.png
+fi
+set menu_color_normal=light-gray/black
+set menu_color_highlight=black/light-cyan
+set color_normal=light-gray/black
+
+menuentry "Perspicio OS $PERSPICIO_VERSION - Português" {
+    linux /live/$kernel $base $quiet $pt
+    initrd /live/$initrd
+}
+menuentry "Perspicio OS $PERSPICIO_VERSION - English" {
+    linux /live/$kernel $base $quiet $en
+    initrd /live/$initrd
+}
+menuentry "Vídeo compatível / Safe graphics" {
+    linux /live/$kernel $base $pt $safe
+    initrd /live/$initrd
+}
+menuentry "Verificar a mídia / Check the medium" {
+    linux /live/$kernel $base $pt verify-checksums
+    initrd /live/$initrd
+}
+if [ "\$grub_platform" = "efi" ]; then
+    menuentry "Configurações do computador / Firmware settings" { fwsetup }
+fi
+EOF
+
+# ---------- BIOS ----------
+convert "$wall" -resize 640x480^ -gravity center -extent 640x480 -strip -define png:color-type=2 -depth 8 isolinux/splash.png
+find isolinux -name '*.cfg' ! -name isolinux.cfg -delete
+cat > isolinux/isolinux.cfg <<EOF
+default vesamenu.c32
+prompt 0
+timeout 100
+menu title Perspicio OS $PERSPICIO_VERSION
+menu background splash.png
+menu vshift 15
+menu rows 5
+menu color screen  37;40 #ffffffff #00000000 none
+menu color border  30;44 #00000000 #00000000 none
+menu color title   1;37  #ffffffff #00000000 none
+menu color sel     7;37  #ffffffff #800055d9 none
+menu color unsel   37;44 #ffcfe6ff #00000000 none
+menu color timeout_msg 37;40 #ffcfe6ff #00000000 none
+menu color timeout 1;37  #ffffffff #00000000 none
+
+label pt
+    menu label Perspicio OS - Portugues
+    menu default
+    linux /live/$kernel
+    initrd /live/$initrd
+    append $base $quiet $pt
+label en
+    menu label Perspicio OS - English
+    linux /live/$kernel
+    initrd /live/$initrd
+    append $base $quiet $en
+label safe
+    menu label Video compativel / Safe graphics
+    linux /live/$kernel
+    initrd /live/$initrd
+    append $base $pt $safe
+label check
+    menu label Verificar a midia / Check the medium
+    linux /live/$kernel
+    initrd /live/$initrd
+    append $base $pt verify-checksums
+EOF

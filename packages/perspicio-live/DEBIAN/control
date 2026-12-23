@@ -1,0 +1,14 @@
+Package: perspicio-live
+Version: @VERSION@
+Architecture: all
+Maintainer: Perspicio OS <contato@perspicio.invalid>
+Installed-Size: @SIZE@
+Depends: perspicio-branding, perspicio-release, sudo
+Recommends: calamares, cracklib-runtime, live-config, rsync, squashfs-tools
+Section: admin
+Priority: optional
+Homepage: https://github.com/PerspicioOS
+Description: sessão Live e instalador do Perspicio OS
+ Configuração do Calamares, login automático da sessão Live e etapas finais da
+ instalação. Este pacote existe só na ISO: a instalação o remove junto com o
+ Calamares e os componentes Live.

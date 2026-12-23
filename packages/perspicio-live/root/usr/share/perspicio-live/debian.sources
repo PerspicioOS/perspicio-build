@@ -1,0 +1,12 @@
+# Repositórios do Debian, com as atualizações de segurança
+Types: deb
+URIs: @OFFICIAL_DEBIAN_MIRROR@
+Suites: @DISTRIBUTION@ @DISTRIBUTION@-updates
+Components: @ARCHIVE_AREAS@
+Signed-By: @DEBIAN_KEYRING@
+
+Types: deb
+URIs: @OFFICIAL_SECURITY_MIRROR@
+Suites: @DISTRIBUTION@-security
+Components: @ARCHIVE_AREAS@
+Signed-By: @DEBIAN_KEYRING@

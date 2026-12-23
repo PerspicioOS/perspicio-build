@@ -1,0 +1,16 @@
+#!/bin/sh
+# Deixa o Flathub configurado, com assinatura obrigatória. Nenhum aplicativo é baixado
+set -e
+export LC_ALL=C.UTF-8
+
+KEY=/usr/share/perspicio-system/flathub.gpg
+flatpak remote-add --system --if-not-exists --gpg-import="$KEY" \
+    --title=Flathub --homepage=https://flathub.org/ \
+    --comment="Repositório central de aplicativos Flatpak" \
+    flathub https://dl.flathub.org/repo/ \
+    || true     # sem acesso ao site, o Flatpak avisa e termina com erro, mas grava o repositório
+
+config=/var/lib/flatpak/repo/config
+grep -q '^\[remote "flathub"\]' "$config"
+grep -q '^gpg-verify=true' "$config"
+test -s /var/lib/flatpak/repo/flathub.trustedkeys.gpg

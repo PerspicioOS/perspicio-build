@@ -1,0 +1,27 @@
+#!/bin/sh
+# Ajustes finais do sistema de arquivos
+set -e
+export LC_ALL=C.UTF-8
+
+# Fonte oficial no formato usado pelo perspicio-core. O resumo permite ao pacote reconhecê-la
+# como sua se um dia for removido. A cópia temporária do live-build é apagada por ele mesmo.
+install -m 644 /usr/share/perspicio-core/perspicio.sources /etc/apt/sources.list.d/perspicio.sources
+mkdir -p /var/lib/perspicio-core
+sha256sum /etc/apt/sources.list.d/perspicio.sources > /var/lib/perspicio-core/apt-source.sha256
+
+# Bloqueios usados só durante a construção
+rm -f /etc/apt/preferences.d/00-perspicio-build
+
+# Não atrasa a inicialização à espera da rede
+systemctl disable NetworkManager-wait-online.service 2>/dev/null || true
+
+# O Polkit do NetworkManager autoriza este grupo a guardar redes; a sessão Live faz parte dele
+getent group netdev >/dev/null || groupadd --system netdev
+
+# Conta root bloqueada: a administração é feita pelo sudo
+passwd --lock root
+
+# Só os idiomas escolhidos na instalação são gerados
+sed -i 's/^\([^#]\)/# \1/' /etc/locale.gen
+sed -i 's/^# *\(pt_BR.UTF-8 UTF-8\|en_US.UTF-8 UTF-8\)/\1/' /etc/locale.gen
+locale-gen

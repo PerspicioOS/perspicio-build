@@ -1,0 +1,117 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Perspicio OS
+#
+# Etapas da instalação que rodam dentro do sistema instalado (chamadas pelo Calamares).
+# Funciona sem internet: os pacotes do GRUB estão na ISO.
+set -eu
+
+SHARE=/usr/share/perspicio-live
+POOL=/var/lib/perspicio-live/pool
+EFI_ID=@EFI_ID@
+KEEP='perspicio-(core|defaults|desktop|release|branding|system|archive-keyring)|qml6-module-perspicio-ui|plasma-(desktop|workspace)|kwin-wayland|sddm|grub-.*|shim-signed|libparted.*|udisks2|flatpak|firefox-esr|linux-image.*|network-manager|systemd|fine|vox|pimage|ptext|pmedia|ppdf|pshot|pzip|pcalc|pulse|pstore|pconfig'
+export DEBIAN_FRONTEND=noninteractive DEBCONF_NONINTERACTIVE_SEEN=true LC_ALL=C.UTF-8
+
+say() { echo "perspicio: $*"; }
+is_efi() { [ -d /sys/firmware/efi ]; }
+die() { echo "perspicio: erro: $*" >&2; exit 1; }
+installed() { [ "$(dpkg-query -W -f '${db:Status-Status}' "$1" 2>/dev/null)" = installed ]; }
+
+# Simula uma operação do APT e diz se ela removeria algo do sistema
+touches_system() { apt-get -s "$@" | awk '$1 == "Remv" || $1 == "Purg" { print $2 }' | grep -xE "$KEEP" >&2; }
+
+# O live-build desvia o /etc/os-release durante a construção (bug 1111039 do Debian). O desvio
+# impediria as atualizações do base-files e a identidade do Perspicio OS.
+identity() {
+    if dpkg-divert --list /etc/os-release | grep -q '^local diversion'; then
+        saved=$(dpkg-divert --truename /etc/os-release)
+        dpkg-divert --quiet --local --no-rename --remove /etc/os-release
+        [ "$saved" = /etc/os-release ] || rm -f "$saved"
+    fi
+    if [ "$(readlink /etc/os-release)" != /usr/lib/perspicio-release/os-release ]; then
+        ln -sfn ../usr/lib/os-release /etc/os-release
+    fi
+    perspicio-identity enable --dedicated
+}
+
+# Antes do carregador de inicialização: identidade, repositórios, GRUB e remoção do que é da Live
+prepare() {
+    identity
+
+    say "repositórios do sistema instalado"
+    install -m 644 "$SHARE/debian.sources" /etc/apt/sources.list.d/debian.sources
+    rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/preferences.d/00-perspicio-build
+    [ -s /etc/apt/sources.list.d/perspicio.sources ] || \
+        install -m 644 /usr/share/perspicio-core/perspicio.sources /etc/apt/sources.list.d/perspicio.sources
+
+    if is_efi; then kind=efi; else kind=bios; fi
+    say "GRUB para $kind"
+    # A MBR é gravada depois, pelo Calamares; aqui só entram os arquivos
+    echo "grub-pc grub-pc/install_devices_empty boolean true" | debconf-set-selections
+    dpkg --install "$POOL/$kind"/*.deb
+
+    say "remoção do Calamares e dos componentes Live"
+    remove=
+    for p in $(cat "$SHARE/remove.list"); do ! installed "$p" || remove="$remove $p"; done
+    # shellcheck disable=SC2086
+    ! touches_system remove $remove || die "a remoção alcançaria componentes do sistema"
+    # O Calamares refaz o initramfs logo depois; sem esta pausa, ele seria montado duas vezes
+    conf=/etc/initramfs-tools/update-initramfs.conf
+    cp -p "$conf" "$conf.perspicio"
+    echo 'update_initramfs=no' > "$conf"
+    # shellcheck disable=SC2086
+    apt-get -y --purge remove $remove
+    mv "$conf.perspicio" "$conf"
+    rm -rf /etc/live /var/lib/live
+}
+
+# Depois do carregador: o que depende do disco escolhido e a remoção deste pacote
+finish() {
+    disk=$(grub-probe --target=disk /boot 2>/dev/null | head -n 1 || true)
+    if is_efi; then
+        # Cópia em EFI/BOOT para computadores que perdem a entrada de inicialização. Nunca substitui
+        # a de outro sistema. O grub-install usa o shim assinado, e o Secure Boot continua valendo.
+        if [ -z "$(find /boot/efi -ipath '*/efi/boot/bootx64.efi' 2>/dev/null)" ]; then
+            echo "grub-efi-amd64 grub2/force_efi_extra_removable boolean true" | debconf-set-selections
+            grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id="$EFI_ID" \
+                --force-extra-removable --no-nvram
+        fi
+    elif [ -b "$disk" ]; then
+        # As próximas atualizações do GRUB regravam a MBR deste disco; o nome por identificação não
+        # muda se a ordem dos discos mudar
+        name=$disk
+        for l in /dev/disk/by-id/*; do
+            case "$l" in */wwn-*|*/dm-*|*/lvm-*) continue ;; esac
+            if [ "$(readlink -f "$l")" = "$disk" ]; then name=$l; break; fi
+        done
+        printf '%s\n' "grub-pc grub-pc/install_devices multiselect $name" \
+            "grub-pc grub-pc/install_devices_empty boolean false" | debconf-set-selections
+        say "o GRUB será atualizado em $name"
+    fi
+
+    say "limpeza final"
+    # Dependências que só o instalador usava; ficam as que outro pacote ainda pede
+    # shellcheck disable=SC2046
+    apt-mark auto $(cat "$SHARE/helpers.list") >/dev/null
+    apt-get -y --purge remove perspicio-live
+    if touches_system autoremove; then say "remoção automática ignorada: alcançaria componentes do sistema"
+    else apt-get -y --purge autoremove; fi
+    apt-get clean
+    apt-get check
+    [ -z "$(dpkg --audit)" ]
+    rm -f /etc/sudoers.d/live /etc/sddm.conf.d/90-perspicio-live.conf
+}
+
+# Usado na construção: garante que a limpeza da instalação não vai remover partes do sistema
+check() {
+    # shellcheck disable=SC2046
+    ! touches_system remove $(cat "$SHARE/remove.list") || die "remove.list alcança componentes do sistema"
+}
+
+case "${1-}" in
+    identity) identity ;;
+    prepare) prepare ;;
+    check) check ;;
+    finish) finish ;;
+    *) echo "Uso: $0 identity|prepare|finish|check" >&2; exit 2 ;;
+esac

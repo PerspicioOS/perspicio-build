@@ -1,0 +1,43 @@
+#!/bin/sh
+# Componente do live-config: prepara a sessão Live do Perspicio OS. Tudo o que é escrito aqui fica
+# na memória; o sistema instalado é copiado da imagem original e não recebe nada disto.
+
+[ ! -e /var/lib/live/config/perspicio ] || exit 0
+echo -n " perspicio"
+
+user=$(getent passwd 1000 | cut -d: -f1)
+
+# O live-config procura uma sessão X11 e, sem ela, grava "Session=" vazio
+rm -f /etc/sddm.conf
+if [ -n "$user" ]; then
+    case " $LIVE_CONFIG_CMDLINE " in
+        *noautologin*|*nox11autologin*) ;;
+        *)  mkdir -p /etc/sddm.conf.d
+            printf '[Autologin]\nUser=%s\nSession=plasma.desktop\n' "$user" > /etc/sddm.conf.d/90-perspicio-live.conf ;;
+    esac
+
+    # A pasta da área de trabalho tem o nome no idioma da sessão; quem decide é o xdg-user-dirs
+    home=$(getent passwd "$user" | cut -d: -f6)
+    lang=$(. /etc/default/locale 2>/dev/null; echo "${LANG:-C.UTF-8}")
+    desktop=$(runuser -u "$user" -- env HOME="$home" LANG="$lang" sh -c 'xdg-user-dirs-update; xdg-user-dir DESKTOP' 2>/dev/null)
+    [ -n "$desktop" ] || desktop="$home/Desktop"
+    mkdir -p "$desktop"
+    install -m 755 /usr/share/applications/io.calamares.calamares.desktop "$desktop/perspicio-installer.desktop"
+    chown -R "$user:" "$desktop"
+fi
+
+# O atalho original do Calamares duplicaria o do Perspicio OS no menu
+rm -f /usr/share/applications/calamares.desktop
+
+# Sem bloqueio de tela nem suspensão: a senha da sessão Live não é conhecida pela pessoa, e a
+# suspensão poderia interromper a instalação
+printf '[Daemon]\nAutolock=false\nLockOnResume=false\nTimeout=0\n' > /etc/xdg/kscreenlockerrc
+for source in AC Battery LowBattery; do
+    printf '[%s][SuspendAndShutdown]\nAutoSuspendAction=0\n' "$source"
+    printf '[%s][Display]\nTurnOffDisplayWhenIdle=false\nDimDisplayWhenIdle=false\n' "$source"
+done > /etc/xdg/powerdevilrc
+
+/usr/libexec/perspicio-live/target identity >/dev/null 2>&1 || true
+
+mkdir -p /var/lib/live/config
+touch /var/lib/live/config/perspicio

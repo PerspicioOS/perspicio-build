@@ -1,0 +1,54 @@
+#!/bin/sh
+# Última barreira: a construção para se o sistema não corresponder ao que foi pedido
+set -u
+errors=0
+fail() { echo "VERIFICAÇÃO: $*" >&2; errors=$((errors + 1)); }
+installed() { [ "$(dpkg-query -W -f '${db:Status-Status}' "$1" 2>/dev/null)" = installed ]; }
+
+for p in $(grep -v '^#' /usr/src/perspicio-build/forbidden.list); do
+    if installed "$p"; then
+        fail "pacote proibido instalado: $p ($(apt-cache rdepends --installed "$p" 2>/dev/null | sed 1,2d | tr -s ' \n' ' '))"
+    fi
+done
+rm -f /usr/src/perspicio-build/forbidden.list
+rmdir /usr/src/perspicio-build
+
+for p in perspicio-core perspicio-defaults perspicio-desktop perspicio-release perspicio-branding \
+         qml6-module-perspicio-ui fine vox pimage ptext pmedia ppdf pshot pzip pcalc pulse pstore pconfig \
+         perspicio-system perspicio-live calamares flatpak gamemode network-manager sddm plymouth; do
+    installed "$p" || fail "pacote obrigatório ausente: $p"
+done
+/usr/libexec/perspicio-live/target check || fail "a limpeza da instalação removeria partes do sistema"
+[ -z "$(dpkg --audit)" ] || fail "há pacotes mal configurados: $(dpkg --audit)"
+
+[ -f /usr/share/wayland-sessions/plasma.desktop ] || fail "a sessão Wayland do Plasma não existe"
+
+# Senhas de Wi-Fi no NetworkManager, sem carteira. O plasma-nm só grava ali se o Polkit já autoriza
+# quem está na frente do computador; sem isso, ele pediria a senha a cada conexão.
+awk '/^\[/ { w = ($0 == "[Wallet]") } w && $0 == "Enabled=false" { ok = 1 } END { exit !ok }' /etc/xdg/kwalletrc \
+    || fail "a carteira do KDE não está desligada em /etc/xdg/kwalletrc"
+for f in /usr/lib/*/security/pam_kwallet*.so /etc/xdg/autostart/pam_kwallet_init.desktop; do
+    [ ! -e "$f" ] || fail "a carteira do KDE ainda abriria no login: $f"
+done
+getent group netdev >/dev/null || fail "falta o grupo netdev, que autoriza a sessão Live a guardar redes"
+grep -rqs 'NetworkManager.settings.modify.system' /usr/share/polkit-1/rules.d /etc/polkit-1/rules.d \
+    || awk '/<action id=/ { a = /settings.modify.system"/ } a && /<allow_active>yes</ { ok = 1 } END { exit !ok }' \
+        /usr/share/polkit-1/actions/org.freedesktop.NetworkManager.policy \
+    || fail "o Polkit não autoriza o usuário a guardar redes no NetworkManager"
+
+perspicio-branding status | grep -qE '^Plymouth: +perspicio' || fail "o Plymouth não usa o tema do Perspicio"
+[ -s /usr/share/keyrings/perspicio-archive-keyring.gpg ] || fail "falta a chave do repositório"
+case "$(passwd --status root)" in "root L "*) ;; *) fail "a conta root não está bloqueada" ;; esac
+awk -F: '$3 >= 1000 && $3 < 60000 { exit 1 }' /etc/passwd || fail "existe um usuário comum na imagem"
+awk -F: '$2 ~ /^\$/ { exit 1 }' /etc/shadow || fail "existe uma senha gravada na imagem"
+if grep -rIlE 'trusted=yes|allow-insecure=yes|AllowUnauthenticated "?(true|1)' /etc/apt | grep -v '/packages.list$'; then
+    fail "o APT aceitaria pacotes sem assinatura"
+fi
+keys=$(find / -xdev \( -path /proc -o -path /sys -o -path /live-build \) -prune -o -type f -size -64k \
+    \( -name '*.key' -o -name '*.pem' -o -name 'id_*' -o -name '*.gpg' -o -name '*secret*' \) \
+    -exec grep -lE -- '-----BEGIN ([A-Z]+ )*PRIVATE KEY( BLOCK)?-----' {} + 2>/dev/null \
+    | grep -vE '^/usr/(share|lib)/(doc|python3|perl)' || true)
+[ -z "$keys" ] || fail "chave privada na imagem: $keys"
+
+[ "$errors" -eq 0 ] || { echo "VERIFICAÇÃO: $errors problema(s)." >&2; exit 1; }
+echo "VERIFICAÇÃO: sistema conforme."

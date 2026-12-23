@@ -1,0 +1,2 @@
+/* O Calamares escreve os nomes das partições sempre em preto; o fundo claro os deixa legíveis no tema escuro */
+PartitionLabelsView { background-color: #CFE6FF; }
