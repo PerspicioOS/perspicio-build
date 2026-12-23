@@ -115,7 +115,7 @@ build_deb() {
     cp -a "/src/packages/$pkg/DEBIAN" "$dir/"
     mkdir -p "$dir/usr/share/doc/$pkg"
     cp /src/LICENSE "$dir/usr/share/doc/$pkg/copyright"
-    [ "$pkg" != perspicio-system ] || install -m 644 "$flathub" "$dir/usr/share/perspicio-system/flathub.gpg"
+    [ "$pkg" != perspicio-system ] || install -D -m 644 "$flathub" "$dir/usr/share/perspicio-system/flathub.gpg"
     if [ "$pkg" = perspicio-live ]; then
         # Imagens oficiais do Perspicio Branding, sem cópia nem alteração
         ln -s /usr/share/perspicio-branding/logos/{logo,logo-horizontal,symbol}.svg "$dir/etc/calamares/branding/perspicio/"
